@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>vSpace SCTASK Report - 16/12/2026 09:30</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1120;
+  --surface: #1e293b;
+  --surface-hover: #334155;
+  --border: #334155;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent: #38bdf8;
+  --purple: #c084fc;
+  --amber: #fbbf24;
+  --rose: #fb7185;
+  --emerald: #34d399;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Prompt', sans-serif;
+  background: var(--bg);
+  color: var(--text-main);
+  padding: 1rem;
+  line-height: 1.5;
+}
+.container { max-width: 1250px; margin: 0 auto; }
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.5rem;
+}
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.header h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.header .badge {
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--accent);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.header .time { font-size: 0.8rem; color: var(--text-muted); }
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+.m-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.m-card .label { font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; }
+.m-card .val { font-size: 1.7rem; font-weight: 700; }
+.m-card .hint { font-size: 0.75rem; color: var(--text-muted); }
+
+.filters-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.filter-title { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.btn-group { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.btn-filter {
+  background: #0f172a;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+.btn-filter:hover { background: var(--surface-hover); color: #fff; }
+.btn-filter.active { background: var(--accent); color: #0f172a; font-weight: 600; border-color: var(--accent); }
+
+.reason-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+.reason-card.apt { border-left: 4px solid var(--emerald); }
+.reason-card.postpone { border-left: 4px solid var(--amber); }
+.reason-card.project { border-left: 4px solid var(--purple); }
+
+.reason-header {
+  padding: 0.9rem 1.1rem;
+  background: rgba(255,255,255,0.02);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.reason-name { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 0.4rem; }
+.reason-count { font-size: 0.8rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 6px; }
+.badge-apt { background: rgba(52, 211, 153, 0.2); color: var(--emerald); }
+.badge-postpone { background: rgba(251, 191, 36, 0.2); color: var(--amber); }
+.badge-project { background: rgba(192, 132, 252, 0.2); color: var(--purple); }
+
+.ticket-list { display: flex; flex-direction: column; }
+.ticket-row {
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.ticket-row:hover { background: rgba(255,255,255,0.02); }
+.ticket-row:last-child { border-bottom: none; }
+.ticket-row.hidden { display: none !important; }
+
+.row-main {
+  display: grid;
+  grid-template-columns: 210px 1.3fr 1.1fr 170px auto;
+  gap: 0.8rem;
+  align-items: center;
+}
+.t-inc { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 600; color: var(--accent); }
+.t-date { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.15rem; }
+.t-days { font-size: 0.75rem; padding: 0.1rem 0.4rem; border-radius: 4px; font-weight: 600; display: inline-block; }
+.days-green { background: rgba(52, 211, 153, 0.15); color: var(--emerald); }
+.days-yellow { background: rgba(251, 191, 36, 0.15); color: var(--amber); }
+.days-red { background: rgba(251, 113, 133, 0.15); color: var(--rose); }
+
+.st-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  font-weight: 600;
+  margin-left: 0.25rem;
+}
+.st-pending { background: rgba(251, 191, 36, 0.2); color: var(--amber); }
+.st-inprogress { background: rgba(56, 189, 248, 0.2); color: var(--accent); }
+
+.t-cat { font-size: 0.85rem; font-weight: 500; color: #fff; }
+.t-device { font-size: 0.75rem; color: var(--text-muted); }
+
+.t-branch { font-size: 0.85rem; color: #e2e8f0; }
+.branch-file { color: var(--purple); font-weight: 600; }
+.t-center { font-size: 0.8rem; color: #38bdf8; font-weight: 500; }
+
+.toggle-icon {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+  user-select: none;
+}
+.ticket-row.open .toggle-icon { transform: rotate(180deg); color: var(--accent); }
+
+.summary-box {
+  display: none;
+  margin-top: 0.8rem;
+  padding: 0.8rem 1rem;
+  background: #0f172a;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #e2e8f0;
+  line-height: 1.6;
+  animation: fadeIn 0.2s ease;
+}
+.ticket-row.open .summary-box { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 850px) {
+  .row-main { grid-template-columns: 1fr; gap: 0.4rem; }
+  .toggle-icon { display: flex; justify-content: flex-end; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="title-row">
+      <h1>📋 vSpace SCTASK Dashboard</h1>
+      <span class="badge">SRM • AI Summary</span>
+    </div>
+    <div class="time">อัปเดตล่าสุด: 16/12/2026 09:30 น. | ข้อมูลจาก vSpace API</div>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="m-card">
+      <div class="label">SCTASK ทั้งหมด <span>📦</span></div>
+      <div class="val" style="color:#38bdf8">67</div>
+      <div class="hint">Active Request ทั้งหมดในระบบ</div>
+    </div>
+
+    <div class="m-card">
+      <div class="label">อยู่ระหว่างดำเนินการ... <span>🗓️</span></div>
+      <div class="val" style="color:#34d399">63</div>
+      <div class="hint">คิดเป็น 94.0% ของงานทั้งหมด</div>
+    </div>
+    
+    <div class="m-card">
+      <div class="label">User เลื่อนนัด... <span>⏳</span></div>
+      <div class="val" style="color:#fbbf24">3</div>
+      <div class="hint">คิดเป็น 4.5% ของงานทั้งหมด</div>
+    </div>
+    
+    <div class="m-card">
+      <div class="label">อยู่ระหว่างดำเนินการ... <span>🏗️</span></div>
+      <div class="val" style="color:#c084fc">1</div>
+      <div class="hint">คิดเป็น 1.5% ของงานทั้งหมด</div>
+    </div>
+    
+  </div>
+
+  <div class="filters-wrap">
+    <div>
+      <div class="filter-title">⚡ เลือกเฉพาะ Pending Reason ที่ต้องการดู</div>
+      <div class="btn-group" id="reason-filter-btns">
+        <button class="btn-filter active" data-r="all">ทั้งหมด (67)</button>
+
+        <button class="btn-filter" data-r="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )">🗓️ อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM ) (63)</button>
+    
+        <button class="btn-filter" data-r="User เลื่อนนัด">⏳ User เลื่อนนัด (3)</button>
+    
+        <button class="btn-filter" data-r="อยู่ระหว่างดำเนินการตาม Project ( SRM )">🏗️ อยู่ระหว่างดำเนินการตาม Project ( SRM ) (1)</button>
+    
+      </div>
+    </div>
+  </div>
+
+  <div class="reason-container">
+
+    <div class="reason-card apt" data-reason="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )">
+      <div class="reason-header">
+        <div class="reason-name">🗓️ อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )</div>
+        <span class="reason-count badge-apt">63 งาน (แตะที่แถวเพื่อดูสรุปงาน)</span>
+      </div>
+      <div class="ticket-list">
+    
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1547231 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-09 14:09</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-red">⏱ 36 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาถนนจันทอุดม ระยอง</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์ชลบุรี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> คืนเครื่องคอมพิวเตอร์/อุปกรณ์ : Hardware Service<br>👤 <b>ผู้ประสานงาน:</b> Tanit Charoenmuang (โทร 2026)<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-10 16:04] กำลังตรวจสอบครับ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1581813 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-20 17:45</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 25 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">คืนเครื่องคอมพิวเตอร์/อุปกรณ์</div>
+              <div class="t-device">Hardware Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขานครนายก</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์ชลบุรี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> คืนเครื่องคอมพิวเตอร์/อุปกรณ์<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-01 17:00] Case was automatically Work In Progress. From Expect Pending Finish 2026-12-01 17:00:00 (Done 2026-12-01 17:00:02)
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1583542 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-23 10:18</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 22 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ขอ Replaceเครือง ทดแทน เครื่องหมดอายุการใช้งาน</div>
+              <div class="t-device">Hardware Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาตลาดเกาะโพธิ์</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์ชลบุรี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> ขอ Replaceเครือง ทดแทน เครื่องหมดอายุการใช้งาน<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-23 11:58] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1585811 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-24 19:06</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 21 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">On Site Support</div>
+              <div class="t-device">Other Support Request</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาแพชชั่น ช้อปปิ้ง ระยอง</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์ชลบุรี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> On Site Support<br>👤 <b>ผู้ประสานงาน:</b> SUREERAT MANEESANG เบอร์ติดต่อ (โทร 15858)<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-25 10:40] หยุด Pending เพราะมีการเวลาเปลี่ยน Pending
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587651 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:46</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาถนนนราธิวาสราชนครินทร์</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์สมุทรปราการ</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-27 12:11] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587407 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:41</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาดาวคนอง</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์สมุทรปราการ</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-01 13:45] Pending Reason: อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM ) Worklog: แจ้งงานศูนย์ช่าง P&P ศูนย์ช่างรับทราบครับ นัดเข้าดำเนินการวันที่ 31/12/2026 / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587395 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:35</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาอุทุมพรพิสัย</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์อุบลราชธานี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-03 20:47] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587385 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:35</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาบิ๊กซี พัทยา 3 (พัทยากลาง)</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์ชลบุรี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-03 18:02] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587384 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาแม่สาย</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์เชียงใหม่</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-03 19:29] หยุด Pending เพราะมีการเวลาเปลี่ยน Pending
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587380 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาท่าใหม่</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์ชลบุรี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-03 19:29] หยุด Pending เพราะมีการเวลาเปลี่ยน Pending
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587375 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขานครปฐม</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์นครปฐม</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-03 19:29] หยุด Pending เพราะมีการเวลาเปลี่ยน Pending
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587373 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาชะอำ</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์เพชรบุรี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-03 19:29] หยุด Pending เพราะมีการเวลาเปลี่ยน Pending
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587369 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาถนนสวรรค์วิถี นครสวรรค์</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์นครสวรรค์</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-03 19:28] หยุด Pending เพราะมีการเวลาเปลี่ยน Pending
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587361 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาสุพรรณบุรี</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์เพชรบุรี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-01 15:27] หยุด Pending เพราะมีการเวลาเปลี่ยน Pending
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587360 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาถนนมาลัยแมน สุพรรณบุรี</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์เพชรบุรี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-01 15:26] หยุด Pending เพราะมีการเวลาเปลี่ยน Pending
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587357 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขานิคมอุตสาหกรรม 304</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์ชลบุรี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-03 17:57] หยุด Pending เพราะมีการเวลาเปลี่ยน Pending
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587353 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาปัว</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ส่วนกลาง / ไม่ระบุศูนย์</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-03 17:48] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587351 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาถนนจันทอุดม ระยอง</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์ชลบุรี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-03 17:56] หยุด Pending เพราะมีการเวลาเปลี่ยน Pending
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587348 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาบางบัวทอง</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์รามอินทรา</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-03 17:56] หยุด Pending เพราะมีการเวลาเปลี่ยน Pending
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587345 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาเซ็นทรัล นอร์ทวิลล์</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์เชียงใหม่</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-01 17:40] Pending Reason: อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM ) Worklog: พนักงานเกษียณ  วันที่ 01-01-2027
+ID168359 
+name:Somboon Lumviriyakul / สมบูรณ์ ล้ำวิริยะกุล
+เบอร์ 0819667467 ฝ่ายOM
+สาขาเซ็นทรัล นอร์ทวิลล์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587343 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาบางขุนนนท์</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์นครปฐม</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-03 17:22] อาคารราษฎร์บูรณะ.ชั้น 22
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587342 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาฉะเชิงเทรา</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์ชลบุรี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-03 17:31] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587340 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาแหลมฉบัง</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์ชลบุรี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-03 17:31] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587339 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาท่าพระ</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์นครปฐม</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-01 17:24] Case was automatically Work In Progress. From Expect Pending Finish 2026-12-01 17:19:00 (Done 2026-12-01 17:24:01)
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587338 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาหนองคาย</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์อุดรธานี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-03 17:32] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587337 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาถนนโกสีย์ นครสวรรค์</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์นครสวรรค์</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-01 17:14] Pending Reason: อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM ) Worklog: พนักงานเกษียณ  วันที่ 01-01-2027
+ID240179
+name:Srisuda Changhuana  /ศรีสุดา ช้างหัวหน้า 
+เบอร์0818885978  ฝ่ายAN
+สาขาถนนโกสีย์ นครสวรรค์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587336 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาเพชรเกษม 51</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์นครปฐม</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-03 17:32] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587335 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาสีคิ้ว นครราชสีมา</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์นครราชสีมา</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-03 17:32] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587333 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:33</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาฉะเชิงเทรา</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์ชลบุรี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-03 17:32] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587332 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:33</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาถนนไทรบุรี สงขลา</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์สงขลา</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-03 17:32] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587328 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:33</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาถนนบางนา-ตราด กม.18</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์สมุทรปราการ</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-30 17:12] Pending Reason: อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM ) Worklog: พนักงานเกษียณ  วันที่ 01-01-2027
+ID209202
+name:Sumontha Rattanachetkul /สุมณฑา รัตนเชตกุล
+เบอร์ 0816314491  ฝ่ายMN
+สาขาถนนบางนา-ตราด กม.18
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587326 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:33</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาถนนมาลัยแมน สุพรรณบุรี</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์เพชรบุรี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-30 18:17] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587325 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:33</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาถนนพรหมเทพ อุบลราชธานี</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์อุบลราชธานี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-30 18:17] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587324 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:33</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาลาดพร้าว 99 ชั้น 3</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์รามอินทรา</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-30 18:17] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587318 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:33</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 </div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ส่วนกลาง / ไม่ระบุศูนย์</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-27 15:14] Onsite รับทราบ
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587317 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:33</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาถนนช้างคลาน เชียงใหม่</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์เชียงใหม่</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-27 20:33] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587314 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:33</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขานวนคร</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์รามอินทรา</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-27 20:33] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587308 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:33</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาเชียงราย</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์เชียงใหม่</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-27 12:01] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587309 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:33</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาดาวคนอง</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์สมุทรปราการ</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-27 10:48] Pending Reason: อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM ) Worklog: พนักงานเกษียณ วันที่ 01-01-2027
+ID199859
+Name:Prapat Wongsakornwisit /ประพัฒน์ วงศกรวิศิษฏ์
+ฝ่ายSP เบอร์0827823408
+สาขาดาวคนอง ชั้น 4
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587306 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:33</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาสุรินทร์</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์อุบลราชธานี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-27 12:01] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587303 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:33</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาถนนงามวงศ์วาน</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์รามอินทรา</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-27 12:01] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587297 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:33</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาสำนักสีลม</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์สมุทรปราการ</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-27 09:10] Onsite รับทราบครับ
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587295 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:33</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาถนนโกสีย์ นครสวรรค์</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์นครสวรรค์</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-27 10:21] รับทราบ
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587293 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-25 21:33</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 20 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาถนนศรีภูวนารถ หาดใหญ่</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์สงขลา</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-27 09:59] รับทราบ
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1586727 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-26 13:47</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 19 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาถนนสาทรครับ</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์สมุทรปราการ</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> คืนเครื่องคอมพิวเตอร์/อุปกรณ์ : Hardware Service<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-27 11:02] Case was automatically Work In Progress. From Expect Pending Finish 2026-11-27 11:00:00 (Done 2026-11-27 11:00:01)
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1588429 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-26 13:01</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 19 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาสุขุมวิท 33 (บางกะปิ)</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์สมุทรปราการ</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>👤 <b>ผู้ประสานงาน:</b> name :Naraporn Wongsawat (โทร 2026)<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-26 15:18] Pending Reason: อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM ) Worklog: แจ้งงานศูนย์ช่าง P&P โซนศูนย์สมุทรปราการรับทราบครับ นัดเข้าดำเนินการวันที่  / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1595415 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-01 17:36</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 14 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาระยอง</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์ชลบุรี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>👤 <b>ผู้ประสานงาน:</b> ดูดี พยุงสด    name : Doodee P (โทร 2027)<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-04 10:27] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1596490 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-02 15:01</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 13 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาถนนมาลัยแมน สุพรรณบุรี</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์เพชรบุรี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>👤 <b>ผู้ประสานงาน:</b> กัญภร ละมัยเกศ   name : Kanyap (โทร 2027)<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-04 11:10] Pending Reason: อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM ) Worklog: อยู่ระหว่างตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1587042 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-02 10:27</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 13 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาสุขุมวิท 107</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์สมุทรปราการ</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>👤 <b>ผู้ประสานงาน:</b> สุนิสา ในทอง  name : Sunisa Na (โทร 2026)<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-04 10:33] หยุด Pending เพราะมีการเวลาเปลี่ยน Pending
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1597962 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-03 15:51</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 12 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาบางพลี</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์สมุทรปราการ</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>👤 <b>ผู้ประสานงาน:</b> จรินทร์พร บุญอินทร์  name : Ja (โทร 2027)<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-04 11:24] Pending Reason: อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM ) Worklog: อยู่ระหว่างตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1599072 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-04 16:27</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 11 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาพิจิตร</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์พิษณุโลก</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>👤 <b>ผู้ประสานงาน:</b> ธนพรรณ ก้อนแก้ว  name : Thanap (โทร 2026)<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-09 11:47] หยุด Pending เพราะมีการเวลาเปลี่ยน Pending
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1599699 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-05 17:10</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 10 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขากาฬสินธุ์</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์ขอนแก่น</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>👤 <b>ผู้ประสานงาน:</b> name :Kunita Sumran-ong เบอร์ (โทร 2027)<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-09 11:48] หยุด Pending เพราะมีการเวลาเปลี่ยน Pending
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1602484 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-09 09:18</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 7 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">คืนเครื่องคอมพิวเตอร์/อุปกรณ์</div>
+              <div class="t-device">Hardware Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขานครพนม</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์อุดรธานี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> คืนเครื่องคอมพิวเตอร์/อุปกรณ์<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-09 12:05] หยุด Pending เพราะมีการเวลาเปลี่ยน Pending
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1602154 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-08 19:13</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 7 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาบางพลี</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์สมุทรปราการ</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>👤 <b>ผู้ประสานงาน:</b> สกุลรัตน์ สุกใส   name : Sakoo (โทร 2026)<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-09 12:05] หยุด Pending เพราะมีการเวลาเปลี่ยน Pending
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1603336 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-09 18:24</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 6 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ขออุปกรณ์ (Accessory)</div>
+              <div class="t-device">Hardware Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาเซ็นทรัล พระราม 2</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์สมุทรปราการ</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> ขออุปกรณ์ (Accessory)<br>👤 <b>ผู้ประสานงาน:</b> ปริญเมศร์ เอกนิธิศุภโรจน์ Tel. (โทร 16033)<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-11 10:30] Pending Reason: อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM ) Worklog: อยู่ระหว่างจัดสรร Tablet สาขา 3 ชุด วันที่ 11-16/12/2026
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1602680 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-09 10:42</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 6 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาบิ๊กซี ลำพูน</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์เชียงใหม่</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>👤 <b>ผู้ประสานงาน:</b> สุภาพร เด่นประภัสร์ name :  Su (โทร 2027)<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-09 12:23] Pending Reason: อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM ) Worklog: แจ้งงานศูนย์ช่าง P&P โซนศูนย์เชียงใหม่รับทราบครับ นัดเข้าดำเนินการวันที่ 8/1/2027 / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1604293 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-11 10:40</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 4 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาสี่แยกบางนา</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์รามอินทรา</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>👤 <b>ผู้ประสานงาน:</b> พลอยชมพู ตะวัน   name : Ploych (โทร 2027)<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-11 12:17] Pending Reason: อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM ) Worklog: แจ้งงานศูนย์ช่าง P&P โซนศูนย์รามอินทรารับทราบครับ นัดเข้าดำเนินการวันที่ 2/1/2027  / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1605618 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-13 08:23</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 3 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาสี่แยกบางนา</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์รามอินทรา</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-14 11:08] Pending Reason: อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM ) Worklog: แจ้งงานศูนย์ช่าง P&P โซนศูนย์รามอินทรารับทราบครับ นัดเข้าดำเนินการวันที่ 4/1/2027 / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1607455 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-14 16:22</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 1 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ขอ Upgrade Spec เครืองคอมพิวเตอร์</div>
+              <div class="t-device">Hardware Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาพุนพิน</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์สุราษฎร์ธานี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> ขอ Upgrade Spec เครืองคอมพิวเตอร์<br>👤 <b>ผู้ประสานงาน:</b> ภาพการให้บริการงานเครดิต (โทร 16074)<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-14 18:08] Pending Reason: อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM ) Worklog: อยู่ระหว่างจัดสรร Notebook กค. 1 ชุด วันที่ 15-17/12/2026
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1586143 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-14 15:07</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 1 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาแม่ฮ่องสอน</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์เชียงใหม่</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>👤 <b>ผู้ประสานงาน:</b> ยิ่งศักดิ์ ปิตุรัตน์  name : Y (โทร 2027)<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-14 15:40] Pending Reason: อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM ) Worklog: แจ้งงานศูนย์ช่าง P&P โซนศูนย์เชียงใหม่รับทราบครับ นัดเข้าดำเนินการวันที่  3/1/2027 / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1571696 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-14 15:07</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 1 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขารังสิต</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์รามอินทรา</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>👤 <b>ผู้ประสานงาน:</b> วิชุดา เอี่ยมแก้ว   name : Wic (โทร 2027)<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-14 15:50] Pending Reason: อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM ) Worklog: แจ้งงานศูนย์ช่าง P&P ศูนย์ช่างรับทราบครับ นัดเข้าดำเนินการวันที่ 2/1/2027 / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1566549 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-14 15:07</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 1 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาร้อยเอ็ด</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์ขอนแก่น</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> Offboard - Endpoint Asset<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-14 15:49] Pending Reason: อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM ) Worklog: แจ้งงานศูนย์ช่าง P&P โซนศูนย์อุดรธานีรับทราบครับ นัดเข้าดำเนินการวันที่ 1/1/2027 / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1608825 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-15 14:24</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 0 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ขอติดตั้งเครืองพนักงานย้ายฝ่าย/เลื่อนตำแหน่ง</div>
+              <div class="t-device">Hardware Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาคุณ  Saranya Soranet เบอร์   063926</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ส่วนกลาง / ไม่ระบุศูนย์</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> ขอติดตั้งเครืองพนักงานย้ายฝ่าย/เลื่อนตำแหน่ง<br>👤 <b>ผู้ประสานงาน:</b> ภาพการให้บริการงานเครดิต (โทร 16088)<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-15 15:23] Pending Reason: อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM ) Worklog: P&P // สาขาแหลมฉบัง  ชั้น 2 // คุณ Suneadtra Sabymuang แจ้งขอ Notebook  1 เครื่อง ให้ทางคุณ Saranya	Soranet ID: 716605  เนื่องจากตอนนี้ใช้เครื่อง CTNT อยู่ และเพื่อรองรับการทำงานระบบอื่นๆ ของธนาคาร   ติดต่อ User ประจำสาขาคุณ  Saranya Soranet เบอร์   0639268217
+          </div>
+        </div>
+        
+      </div>
+    </div>
+    
+    <div class="reason-card postpone" data-reason="User เลื่อนนัด">
+      <div class="reason-header">
+        <div class="reason-name">⏳ User เลื่อนนัด</div>
+        <span class="reason-count badge-postpone">3 งาน (แตะที่แถวเพื่อดูสรุปงาน)</span>
+      </div>
+      <div class="ticket-list">
+    
+        <div class="ticket-row" data-r-item="User เลื่อนนัด" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1577645 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-11-17 19:34</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-yellow">⏱ 28 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ขออุปกรณ์ (Accessory)</div>
+              <div class="t-device">Hardware Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาเทอมินอล 21 พัทยา</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์ชลบุรี</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> ขออุปกรณ์ (Accessory)<br>👤 <b>ผู้ประสานงาน:</b> Tanawat Threechawa  เบอร์ 0854 (โทร 0854864635)<br>⏳ <b>Pending Reason:</b> User เลื่อนนัด<br>📝 <b>Worklog ล่าสุด:</b> [2026-11-18 11:46] กำลังตรวจสอบครับ / เอกสิทธิ์
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="User เลื่อนนัด" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1602732 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-09 11:00</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 6 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ขอย้ายจุดติดตั้งคอมพิวเตอร์(ย้าย Location)/ IP Phone</div>
+              <div class="t-device">Hardware Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาดาวคนอง  ชั้น 2 เนื่องจากทาง บก เดิ</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์สมุทรปราการ</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> ขอย้ายจุดติดตั้งคอมพิวเตอร์(ย้าย Location)/ IP Phone<br>👤 <b>ผู้ประสานงาน:</b> ภาพสินทรัพย์ บางขุนเทียน (โทร 16027)<br>⏳ <b>Pending Reason:</b> User เลื่อนนัด<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-09 17:04] Case was automatically Work In Progress. From Expect Pending Finish 2026-12-09 17:00:00 (Done 2026-12-09 17:02:01)
+          </div>
+        </div>
+        
+        <div class="ticket-row" data-r-item="User เลื่อนนัด" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1603297 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-11 09:35</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 4 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ทั่วไป</div>
+              <div class="t-device">Service</div>
+            </div>
+            <div>
+              <div class="t-branch ">📍 สาขาพระประแดง</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 ศูนย์สมุทรปราการ</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> On Site Support : ขอความช่วยเหลือจากทีม IT (Remote, On Site)<br>⏳ <b>Pending Reason:</b> User เลื่อนนัด<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-11 12:11] กำลังตรวจสอบ / เอกสิทธิ์
+          </div>
+        </div>
+        
+      </div>
+    </div>
+    
+    <div class="reason-card project" data-reason="อยู่ระหว่างดำเนินการตาม Project ( SRM )">
+      <div class="reason-header">
+        <div class="reason-name">🏗️ อยู่ระหว่างดำเนินการตาม Project ( SRM )</div>
+        <span class="reason-count badge-project">1 งาน (แตะที่แถวเพื่อดูสรุปงาน)</span>
+      </div>
+      <div class="ticket-list">
+    
+        <div class="ticket-row" data-r-item="อยู่ระหว่างดำเนินการตาม Project ( SRM )" onclick="this.classList.toggle('open')">
+          <div class="row-main">
+            <div>
+              <div class="t-inc">SCTASK1595202 <span class="st-badge st-pending">Pending</span></div>
+              <div class="t-date">📅 สร้าง: 2026-12-01 15:50</div>
+              <div style="margin-top:0.2rem;"><span class="t-days days-green">⏱ 14 วัน</span></div>
+            </div>
+            <div>
+              <div class="t-cat">ขอจัดสรรเครื่องคอมพิวเตอร์ Project</div>
+              <div class="t-device">Hardware Service</div>
+            </div>
+            <div>
+              <div class="t-branch branch-file">📁 มีหลายสาขา (สาขาซีคอนสแควร์ 2 จำนวน 10 เครื่อง)</div>
+            </div>
+            <div>
+              <div class="t-center">🏢 📁 [มีหลายสาขา / แนบไฟล์]</div>
+            </div>
+            <div class="toggle-icon">▼</div>
+          </div>
+          <div class="summary-box" onclick="event.stopPropagation()">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;">
+              🤖 สรุปข้อมูลงาน & Worklog ล่าสุด:
+            </div>
+            📌 <b>งาน:</b> ขอจัดสรรเครื่องคอมพิวเตอร์ Project<br>👤 <b>ผู้ประสานงาน:</b> ไพบูลย์ เบอร์ติดต่อ 081 655 04 (โทร 15952)<br>⏳ <b>Pending Reason:</b> อยู่ระหว่างดำเนินการตาม Project ( SRM )<br>📝 <b>Worklog ล่าสุด:</b> [2026-12-01 16:40] Pending Reason: อยู่ระหว่างดำเนินการตามนัดหมาย ( SRM ) Worklog: P&P //  สาขาซีคอนสแควร์ 2   //  คุณ Paiboon Puttikomas  เบอร์ 081 655 0469  แจ้งขอจัดสรรอุปกรณ์ IT ติดตั้งเครื่องเคาน์เตอร์ใหม่ โครงการปรับลดขนาดพื้นที่ สาขาซีคอนสแควร์ 2 จำนวน 10 เครื่อง
+ผู้ประสานงานโครงการ คุณไพบูลย์ เบอร์ติดต่อ 081 655 0469   // IP : 10.118.46.171 - 175 และ 10.118.46.184 - 189
+Subnet mask : 255.255.255.128
+Gateway : 10.118.46.129
+Switch : 1
+Port : 33, 35, 37 และ 40 - 46
+          </div>
+        </div>
+        
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+<script>
+let activeR = 'all';
+
+function filterReasons() {
+  document.querySelectorAll('.reason-card').forEach(card => {
+    const cardReason = card.dataset.reason;
+    const isMatch = activeR === 'all' || cardReason === activeR;
+    card.style.display = isMatch ? '' : 'none';
+  });
+}
+
+document.querySelectorAll('#reason-filter-btns .btn-filter').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#reason-filter-btns .btn-filter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeR = btn.dataset.r;
+    filterReasons();
+  });
+});
+</script>
+</body>
+</html>
